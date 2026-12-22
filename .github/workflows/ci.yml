@@ -6,8 +6,13 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches:
-      - 'main'
+      - "main"
 jobs:
+  toolchain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xberg-io/actions/check-toolchain@v1
   test:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -38,6 +43,7 @@ jobs:
       fail-fast: true
     steps:
       - uses: actions/checkout@v4
+      - uses: xberg-io/actions/setup-mise@v1
       - run: python3 scripts/test-compact-parser.py
       - run: npm run build:wasm
       - name: Check compact SQL parser fits the language-pack cutoff

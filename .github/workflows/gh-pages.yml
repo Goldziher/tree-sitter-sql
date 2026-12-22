@@ -10,14 +10,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      # The tree-sitter 0.25 native npm peer requires an older Node runtime.
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
       - run: npm install
       - name: Publish parser on GitHub Pages
         run: |
-          cp -r bindings queries src binding.gyp Cargo.toml \
+          cp -R bindings queries src binding.gyp Cargo.toml \
             CMakeLists.txt go.mod grammar* LICENSE Makefile \
             package.json Package.swift pyproject.toml setup.py \
             tree-sitter.json \
@@ -32,7 +33,7 @@ jobs:
         with:
           enable_cache: true
       - name: 🚀 deploy
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./_site
