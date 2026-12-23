@@ -10,7 +10,7 @@
     }
   ],
   "metadata": {
-    "version": "0.3.13",
+    "version": "0.3.14",
     "license": "MIT",
     "description": "Permissive SQL grammar for Tree-sitter",
     "authors": [
