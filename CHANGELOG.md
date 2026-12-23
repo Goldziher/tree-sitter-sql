@@ -17,6 +17,7 @@ This file records notable changes to the Goldziher fork, followed by the inherit
 * Support row locks (`FOR UPDATE|NO KEY UPDATE|SHARE|KEY SHARE [OF table, ...] [NOWAIT|SKIP LOCKED]`), `INSERT ... DEFAULT VALUES`, `TRUNCATE ... RESTART|CONTINUE IDENTITY` and `UPDATE ... ORDER BY ... LIMIT` ([DerekStride/tree-sitter-sql#429](https://github.com/DerekStride/tree-sitter-sql/pull/429)).
 * Support `GRANT` and `REVOKE` on sequences, functions, procedures, routines, databases and schemas ([DerekStride/tree-sitter-sql#430](https://github.com/DerekStride/tree-sitter-sql/pull/430)).
 * Support identity columns, `GENERATED ALWAYS|BY DEFAULT AS IDENTITY` with an optional list of sequence options ([DerekStride/tree-sitter-sql#441](https://github.com/DerekStride/tree-sitter-sql/pull/441)).
+* Support SQLite `$name` parameters ([DerekStride/tree-sitter-sql#442](https://github.com/DerekStride/tree-sitter-sql/pull/442)).
 
 ### Fixed
 
