@@ -23,15 +23,17 @@ Install [mise](https://mise.jdx.dev) and a C compiler, then:
 ```sh
 mise install
 mise run test     # generate the parser and run the tests
-mise run verify   # the extra checks CI runs
+mise run verify   # fail on stale src/ and run the extra checks CI runs
 mise run lint
 mise run format
 ```
 
-Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
-pins commits by SHA.
+Change `grammar.js` or `grammar/`, commit the regenerated `src/` with it, and add a case under `test/corpus/` for every
+fix. Never rewrite published history: downstream pins commits by SHA.
 
-`src/parser.c` is not committed. `tree-sitter-language-pack` generates it and compacts the parse tables with `scripts/compact-parser.py`; `mise run verify` checks the same path.
+The committed `src/` is ready to compile. `mise run generate` runs `tree-sitter generate --abi 14` and then
+`scripts/compact-parser.py`, which moves most parse states into the sparse table format so the parser builds for WASM.
+Running `tree-sitter generate` alone produces an uncompacted parser that `mise run verify` rejects.
 
 ## License
 

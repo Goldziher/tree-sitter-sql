@@ -12,8 +12,3 @@ __pycache__/
 log.html
 .DS_Store
 /poly.local.toml
-
-# Generated from grammar.js; too large to commit.
-/src/parser.c
-/src/*.json
-/src/tree_sitter/
