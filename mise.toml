@@ -4,4 +4,38 @@ lockfile_platforms = ["linux-x64", "linux-arm64", "macos-arm64", "windows-x64"]
 
 [tools]
 node = "26.15.1"
+"github:polylint/polylint" = "0.38.0"
+tree-sitter = "0.27.1"
 python = "3.15.3"
+jq = "1.8.2"
+
+[tasks.generate]
+description = "Generate the parser from grammar.js"
+run = "tree-sitter generate --abi 14"
+
+[tasks.test]
+description = "Generate the parser and run the corpus and highlight tests"
+run = ["tree-sitter generate --abi 14", "tree-sitter test"]
+
+[tasks.verify]
+description = "Checks CI runs once, on Linux"
+run = [
+  "tree-sitter generate --abi 14",
+  "python3 scripts/test-compact-parser.py",
+  "bash scripts/test-keywords.sh",
+  "python3 scripts/compact-parser.py src/parser.c",
+  "test $(wc -c < src/parser.c) -le 50331648",
+  "tree-sitter test",
+]
+
+[tasks.lint]
+description = "Lint with poly"
+run = "poly lint ."
+
+[tasks.format]
+description = "Format with poly"
+run = "poly fmt --fix ."
+
+[tasks."format:check"]
+description = "Check formatting with poly"
+run = "poly fmt ."

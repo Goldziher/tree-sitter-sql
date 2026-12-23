@@ -1,49 +1,37 @@
 # tree-sitter-sql
 
-[![Build and test](https://github.com/Goldziher/tree-sitter-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/Goldziher/tree-sitter-sql/actions/workflows/ci.yml)
+[![CI](https://github.com/grammar-grove/tree-sitter-sql/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-sql/actions/workflows/ci.yml)
 
-A permissive SQL grammar for [Tree-sitter](https://github.com/tree-sitter/tree-sitter), maintained by Goldziher as an independent fork of [Derek Stride's tree-sitter-sql](https://github.com/DerekStride/tree-sitter-sql).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for SQL, parsing permissively across dialects, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-The [test corpus](test/corpus) shows which SQL statements and dialect extensions the grammar recognizes. The repository also provides a [syntax highlighting query](queries/highlights.scm) for editors and other Tree-sitter integrations.
+## Origin
 
-## Build from source
+Forked from [DerekStride/tree-sitter-sql](https://github.com/DerekStride/tree-sitter-sql) and detached from its fork network. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-You need Node.js with npm and a C compiler. Run these commands from the fork checkout to generate the parser and build a shared library on Linux or macOS.
+## Use
 
-```sh
-git clone https://github.com/Goldziher/tree-sitter-sql.git
-cd tree-sitter-sql
-npx --yes --package=tree-sitter-cli@0.26.3 -- tree-sitter generate
-cc -shared -fPIC -I./src src/parser.c src/scanner.c -o sql.so
-```
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. It is not published to any package registry on its own.
 
-Generated C sources are available on the [`gh-pages` branch](https://github.com/Goldziher/tree-sitter-sql/tree/gh-pages/src) and in [release archives](https://github.com/Goldziher/tree-sitter-sql/releases) when available. The branch can lag `main`. Pin a specific artifact revision or fork release for reproducible builds.
+## Develop
 
-The [npm package](https://www.npmjs.com/package/@derekstride/tree-sitter-sql), [Rust crate](https://crates.io/crates/tree-sitter-sequel), and [Python package](https://pypi.org/project/tree-sitter-sql/) are upstream distributions. Build from this repository to use the fork's changes.
-
-## Build for WebAssembly
-
-Run the WebAssembly build with Node.js and Python 3.10 or later.
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
 
 ```sh
-npm run build:wasm
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-The build generates ABI 14 and compacts the parse tables before compilation. `npm start`
-uses the same build for the playground.
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the test commands. For parser bugs, [open an issue](https://github.com/Goldziher/tree-sitter-sql/issues/new) with a minimal SQL example and the expected result.
-
-## Grammar references
-
-- [SQL syntax overview](https://en.wikipedia.org/wiki/SQL_syntax)
-- [Apache Phoenix language reference](https://phoenix.apache.org/language/index.html)
-- [SQLite expression syntax](https://www.sqlite.org/lang_expr.html)
-- [PostgreSQL commands](https://www.postgresql.org/docs/current/sql-commands.html)
-- [MariaDB statement syntax](https://mariadb.com/kb/en/sql-statements-structure/)
+`src/parser.c` is not committed. `tree-sitter-language-pack` generates it and compacts the parse tables with `scripts/compact-parser.py`; `mise run verify` checks the same path.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE), with the upstream authors' copyright retained.

@@ -1,138 +1,62 @@
 import { comma_list, paren_list } from "../helpers.js";
 
 export default {
+  _insert_statement: ($) => seq($.insert, optional($.returning)),
 
-  _insert_statement: $ => seq(
-    $.insert,
-    optional($.returning),
-  ),
-
-  insert: $ => seq(
-    choice(
-      seq($.keyword_insert, optional($._or_conflict)),
-      $.keyword_replace
-    ),
-    optional(
-      choice(
-        $.keyword_low_priority,
-        $.keyword_delayed,
-        $.keyword_high_priority,
+  insert: ($) =>
+    seq(
+      choice(seq($.keyword_insert, optional($._or_conflict)), $.keyword_replace),
+      optional(choice($.keyword_low_priority, $.keyword_delayed, $.keyword_high_priority)),
+      optional($.keyword_ignore),
+      optional(
+        choice(
+          $.keyword_into,
+          $.keyword_overwrite, // Spark SQL
+        ),
       ),
+      $.object_reference,
+      optional($.table_partition), // Spark SQL
+      optional(seq($.keyword_as, field("alias", $.identifier))),
+      // TODO we need a test for `insert...set`
+      choice($._insert_values, $._set_values, seq($.keyword_default, $.keyword_values)),
+      optional(choice($._on_conflict, $._on_duplicate_key_update)),
     ),
-    optional($.keyword_ignore),
-    optional(
-      choice(
-        $.keyword_into,
-        $.keyword_overwrite, // Spark SQL
-      ),
-    ),
-    $.object_reference,
-    optional($.table_partition), // Spark SQL
-    optional(
-      seq(
-        $.keyword_as,
-        field('alias', $.identifier)
-      ),
-    ),
-    // TODO we need a test for `insert...set`
-    choice(
-      $._insert_values,
-      $._set_values,
-      seq($.keyword_default, $.keyword_values),
-    ),
-    optional(
-      choice(
-        $._on_conflict,
-        $._on_duplicate_key_update,
-      ),
-    ),
-  ),
 
   // SQLite: INSERT OR IGNORE, UPDATE OR REPLACE
-  _or_conflict: $ => seq(
-    $.keyword_or,
-    choice(
-      $.keyword_rollback,
-      $.keyword_abort,
-      $.keyword_fail,
-      $.keyword_ignore,
-      $.keyword_replace,
-    ),
-  ),
+  _or_conflict: ($) =>
+    seq($.keyword_or, choice($.keyword_rollback, $.keyword_abort, $.keyword_fail, $.keyword_ignore, $.keyword_replace)),
 
-  _on_conflict: $ => seq(
-    $.keyword_on,
-    $.keyword_conflict,
-    optional(
-      choice(
-        seq(
-          $.index_fields,
-          optional($.where),
-        ),
-        seq(
-          $.keyword_on,
-          $.keyword_constraint,
-          $.identifier,
-        ),
-      ),
-    ),
+  _on_conflict: ($) =>
     seq(
-      $.keyword_do,
-      choice(
-        $.keyword_nothing,
-        seq(
-          $.keyword_update,
-          $._set_values,
-          optional($.where),
+      $.keyword_on,
+      $.keyword_conflict,
+      optional(choice(seq($.index_fields, optional($.where)), seq($.keyword_on, $.keyword_constraint, $.identifier))),
+      seq($.keyword_do, choice($.keyword_nothing, seq($.keyword_update, $._set_values, optional($.where)))),
+    ),
+
+  _on_duplicate_key_update: ($) =>
+    seq($.keyword_on, $.keyword_duplicate, $.keyword_key, $.keyword_update, $.assignment_list),
+
+  assignment_list: ($) => seq($.assignment, repeat(seq(",", $.assignment))),
+
+  assignment: ($) =>
+    seq(
+      field(
+        "left",
+        choice(
+          alias($._qualified_field, $.field),
+          // (a, b) = (1, 2) | ROW(1, 2) | (SELECT ...)
+          alias($._field_list, $.list),
         ),
       ),
+      "=",
+      field("right", $._expression),
     ),
-  ),
 
-  _on_duplicate_key_update: $ => seq(
-    $.keyword_on,
-    $.keyword_duplicate,
-    $.keyword_key,
-    $.keyword_update,
-    $.assignment_list,
-  ),
+  _field_list: ($) => paren_list(alias($._qualified_field, $.field), true),
 
-  assignment_list: $ => seq(
-    $.assignment,
-    repeat(seq(',', $.assignment)),
-  ),
+  _insert_values: ($) =>
+    seq(optional(alias($._column_list, $.list)), choice(seq($.keyword_values, comma_list($.list, true)), $._dml_read)),
 
-  assignment: $ => seq(
-    field('left',
-      choice(
-        alias(
-          $._qualified_field,
-          $.field,
-        ),
-        // (a, b) = (1, 2) | ROW(1, 2) | (SELECT ...)
-        alias($._field_list, $.list),
-      ),
-    ),
-    '=',
-    field('right', $._expression),
-  ),
-
-  _field_list: $ => paren_list(alias($._qualified_field, $.field), true),
-
-  _insert_values: $ => seq(
-    optional(alias($._column_list, $.list)),
-    choice(
-      seq(
-        $.keyword_values,
-        comma_list($.list, true),
-      ),
-      $._dml_read,
-    ),
-  ),
-
-  _set_values: $ => seq(
-    $.keyword_set,
-    comma_list($.assignment, true),
-  ),
-
-}
+  _set_values: ($) => seq($.keyword_set, comma_list($.assignment, true)),
+};

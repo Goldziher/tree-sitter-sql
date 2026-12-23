@@ -19,15 +19,7 @@
       }
     ],
     "links": {
-      "repository": "git+https://github.com/Goldziher/tree-sitter-sql.git"
+      "repository": "https://github.com/grammar-grove/tree-sitter-sql"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true
   }
 }

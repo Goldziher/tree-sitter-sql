@@ -9,12 +9,7 @@ export default {
         $.keyword_view,
         optional($.keyword_concurrently),
         $.object_reference,
-        optional(
-          choice(
-            seq($.keyword_with, $.keyword_data),
-            seq($.keyword_with, $.keyword_no, $.keyword_data),
-          ),
-        ),
+        optional(choice(seq($.keyword_with, $.keyword_data), seq($.keyword_with, $.keyword_no, $.keyword_data))),
       ),
     ),
 };

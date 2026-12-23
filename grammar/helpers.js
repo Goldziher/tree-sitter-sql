@@ -7,12 +7,7 @@ export function make_keyword(word) {
 }
 
 export function optional_parenthesis(node) {
-  return prec.right(
-    choice(
-      node,
-      wrapped_in_parenthesis(node),
-    ),
-  )
+  return prec.right(choice(node, wrapped_in_parenthesis(node)));
 }
 
 export function wrapped_in_parenthesis(node) {
@@ -23,7 +18,7 @@ export function wrapped_in_parenthesis(node) {
 }
 
 export function comma_list(field, requireFirst) {
-  let sequence = seq(field, repeat(seq(',', field)));
+  let sequence = seq(field, repeat(seq(",", field)));
 
   if (requireFirst) {
     return sequence;
@@ -33,7 +28,5 @@ export function comma_list(field, requireFirst) {
 }
 
 export function paren_list(field, requireFirst) {
-  return wrapped_in_parenthesis(
-    comma_list(field, requireFirst),
-  )
+  return wrapped_in_parenthesis(comma_list(field, requireFirst));
 }
