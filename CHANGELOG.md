@@ -16,6 +16,8 @@ This file records notable changes to the Goldziher fork, followed by the inherit
 * Support an alias on the `DELETE` target ([DerekStride/tree-sitter-sql#424](https://github.com/DerekStride/tree-sitter-sql/pull/424)).
 * Support row locks (`FOR UPDATE|NO KEY UPDATE|SHARE|KEY SHARE [OF table, ...] [NOWAIT|SKIP LOCKED]`), `INSERT ... DEFAULT VALUES`, `TRUNCATE ... RESTART|CONTINUE IDENTITY` and `UPDATE ... ORDER BY ... LIMIT` ([DerekStride/tree-sitter-sql#429](https://github.com/DerekStride/tree-sitter-sql/pull/429)).
 * Support `GRANT` and `REVOKE` on sequences, functions, procedures, routines, databases and schemas ([DerekStride/tree-sitter-sql#430](https://github.com/DerekStride/tree-sitter-sql/pull/430)).
+* Support identity columns, `GENERATED ALWAYS|BY DEFAULT AS IDENTITY` with an optional list of sequence options ([DerekStride/tree-sitter-sql#441](https://github.com/DerekStride/tree-sitter-sql/pull/441)).
+* Support SQLite `$name` parameters ([DerekStride/tree-sitter-sql#442](https://github.com/DerekStride/tree-sitter-sql/pull/442)).
 
 ### Fixed
 
@@ -23,6 +25,7 @@ This file records notable changes to the Goldziher fork, followed by the inherit
 * Keep closing dollar-quote delimiters out of identifiers.
 * Generate parser headers before parallel C compilation and produce usable pkg-config metadata with the correct version.
 * Bind `::` tighter than the operators beside it, and read brackets after a cast as part of its type ([DerekStride/tree-sitter-sql#427](https://github.com/DerekStride/tree-sitter-sql/pull/427)).
+* Read `IDENTITY` in `GENERATED ALWAYS AS IDENTITY` as the keyword instead of a column reference ([DerekStride/tree-sitter-sql#441](https://github.com/DerekStride/tree-sitter-sql/pull/441)).
 
 ### Changed
 
