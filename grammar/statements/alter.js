@@ -74,7 +74,12 @@ export default {
       field("name", $.identifier),
       choice(
         seq(choice($.keyword_set, $.keyword_drop), $.keyword_not, $.keyword_null),
-        seq(optional(seq($.keyword_set, $.keyword_data)), $.keyword_type, field("type", $._type)),
+        seq(
+          optional(seq($.keyword_set, $.keyword_data)),
+          $.keyword_type,
+          field("type", $._type),
+          optional(seq($.keyword_using, field("using", $._expression))),
+        ),
         seq(
           $.keyword_set,
           choice(
