@@ -1,5 +1,10 @@
 [
   {
+    "type": ":",
+    "named": false,
+    "fields": {}
+  },
+  {
     "type": "add_column",
     "named": true,
     "fields": {},
@@ -301,10 +306,6 @@
             "named": true
           },
           {
-            "type": "keyword_timestamptz",
-            "named": true
-          },
-          {
             "type": "keyword_uuid",
             "named": true
           },
@@ -345,6 +346,10 @@
             "named": true
           },
           {
+            "type": "timestamptz",
+            "named": true
+          },
+          {
             "type": "tinyint",
             "named": true
           },
@@ -354,6 +359,92 @@
           },
           {
             "type": "varchar",
+            "named": true
+          }
+        ]
+      },
+      "using": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "array",
+            "named": true
+          },
+          {
+            "type": "between_expression",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "case",
+            "named": true
+          },
+          {
+            "type": "cast",
+            "named": true
+          },
+          {
+            "type": "exists",
+            "named": true
+          },
+          {
+            "type": "field",
+            "named": true
+          },
+          {
+            "type": "interval",
+            "named": true
+          },
+          {
+            "type": "invocation",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "literal",
+            "named": true
+          },
+          {
+            "type": "object_id",
+            "named": true
+          },
+          {
+            "type": "ordered_set_aggregate",
+            "named": true
+          },
+          {
+            "type": "parameter",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "path_expression",
+            "named": true
+          },
+          {
+            "type": "subquery",
+            "named": true
+          },
+          {
+            "type": "subscript",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
+            "named": true
+          },
+          {
+            "type": "window_function",
             "named": true
           }
         ]
@@ -471,6 +562,10 @@
         },
         {
           "type": "keyword_type",
+          "named": true
+        },
+        {
+          "type": "keyword_using",
           "named": true
         },
         {
@@ -1231,10 +1326,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_unlogged",
           "named": true
         },
@@ -1288,6 +1379,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -1660,10 +1755,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_to",
           "named": true
         },
@@ -1721,6 +1812,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -2041,7 +2136,7 @@
       },
       "element_type": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "array_size_definition",
@@ -2204,10 +2299,6 @@
             "named": true
           },
           {
-            "type": "keyword_timestamptz",
-            "named": true
-          },
-          {
             "type": "keyword_uuid",
             "named": true
           },
@@ -2245,6 +2336,10 @@
           },
           {
             "type": "timestamp",
+            "named": true
+          },
+          {
+            "type": "timestamptz",
             "named": true
           },
           {
@@ -3526,10 +3621,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_uuid",
           "named": true
         },
@@ -3599,6 +3690,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -3990,10 +4085,6 @@
             "named": true
           },
           {
-            "type": "keyword_timestamptz",
-            "named": true
-          },
-          {
             "type": "keyword_uuid",
             "named": true
           },
@@ -4031,6 +4122,10 @@
           },
           {
             "type": "timestamp",
+            "named": true
+          },
+          {
+            "type": "timestamptz",
             "named": true
           },
           {
@@ -4385,10 +4480,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_unique",
           "named": true
         },
@@ -4478,6 +4569,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -5314,10 +5409,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_trigger",
           "named": true
         },
@@ -5359,6 +5450,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -6390,10 +6485,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_unlogged",
           "named": true
         },
@@ -6443,6 +6534,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -6624,6 +6719,10 @@
         },
         {
           "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "block",
           "named": true
         },
         {
@@ -6844,6 +6943,10 @@
         },
         {
           "type": "path_expression",
+          "named": true
+        },
+        {
+          "type": "statement",
           "named": true
         },
         {
@@ -8621,10 +8724,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_uuid",
           "named": true
         },
@@ -8666,6 +8765,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -9028,10 +9131,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_uuid",
           "named": true
         },
@@ -9073,6 +9172,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -15271,6 +15374,32 @@
     }
   },
   {
+    "type": "timestamptz",
+    "named": true,
+    "fields": {
+      "size": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "literal",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "keyword_timestamptz",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "tinyint",
     "named": true,
     "fields": {
@@ -15921,10 +16050,6 @@
           "named": true
         },
         {
-          "type": "keyword_timestamptz",
-          "named": true
-        },
-        {
           "type": "keyword_uuid",
           "named": true
         },
@@ -15962,6 +16087,10 @@
         },
         {
           "type": "timestamp",
+          "named": true
+        },
+        {
+          "type": "timestamptz",
           "named": true
         },
         {
@@ -16789,10 +16918,6 @@
   },
   {
     "type": "/",
-    "named": false
-  },
-  {
-    "type": ":",
     "named": false
   },
   {
