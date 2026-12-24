@@ -7,13 +7,13 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("compact-parser.py")
-DENSE_PREFIX = "".join(f"  [STATE({state})] = {{\n    [sym_a] = ACTIONS(3),\n  }},\n" for state in range(2_000))
+DENSE_PREFIX = "".join(f"  [STATE({state})] = {{\n    [sym_a] = ACTIONS(3),\n  }},\n" for state in range(1_500))
 SOURCE = (
-    "#define LARGE_STATE_COUNT 2001\n"
-    "#define STATE_COUNT 2003\n\n"
+    "#define LARGE_STATE_COUNT 1501\n"
+    "#define STATE_COUNT 1503\n\n"
     "static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {\n"
     + DENSE_PREFIX
-    + """  [STATE(2000)] = {
+    + """  [STATE(1500)] = {
     [sym_a] = ACTIONS(8),
     [sym_b] = ACTIONS(8),
     [sym_c] = STATE(8),
@@ -30,8 +30,8 @@ static const uint16_t ts_small_parse_table[] = {
 };
 
 static const uint32_t ts_small_parse_table_map[] = {
-  [SMALL_STATE(2001)] = 0,
-  [SMALL_STATE(2002)] = 4,
+  [SMALL_STATE(1501)] = 0,
+  [SMALL_STATE(1502)] = 4,
 };
 """
 )
@@ -55,8 +55,8 @@ class CompactParserTests(unittest.TestCase):
         compacted = self.parser.read_text(encoding="utf-8")
         self.assertEqual(
             compacted,
-            "#define LARGE_STATE_COUNT 2000\n"
-            "#define STATE_COUNT 2003\n\n"
+            "#define LARGE_STATE_COUNT 1500\n"
+            "#define STATE_COUNT 1503\n\n"
             "static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {\n"
             + DENSE_PREFIX
             + """};
@@ -76,9 +76,9 @@ static const uint16_t ts_small_parse_table[] = {
 };
 
 static const uint32_t ts_small_parse_table_map[] = {
-  [SMALL_STATE(2000)] = 0,
-  [SMALL_STATE(2001)] = 8,
-  [SMALL_STATE(2002)] = 12,
+  [SMALL_STATE(1500)] = 0,
+  [SMALL_STATE(1501)] = 8,
+  [SMALL_STATE(1502)] = 12,
 };
 """,
         )
@@ -88,8 +88,8 @@ static const uint32_t ts_small_parse_table_map[] = {
 
     def test_rejects_unknown_rows_and_bad_offsets_without_replacing_input(self) -> None:
         cases = (
-            ("[sym_c] = STATE(8)", "[sym_c] = UNRECOGNIZED(8)", "unexpected entry in dense state 2000"),
-            ("[SMALL_STATE(2002)] = 4", "[SMALL_STATE(2002)] = 3", "sparse table and offset map disagree"),
+            ("[sym_c] = STATE(8)", "[sym_c] = UNRECOGNIZED(8)", "unexpected entry in dense state 1500"),
+            ("[SMALL_STATE(1502)] = 4", "[SMALL_STATE(1502)] = 3", "sparse table and offset map disagree"),
             ("      sym_a,\n  [4]", "      [3] = sym_a,\n  [4]", "unexpected sparse initializer"),
         )
         for original, replacement, diagnostic in cases:
