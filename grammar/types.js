@@ -93,42 +93,41 @@ export default {
   bit: ($) =>
     choice(
       $.keyword_bit,
-      seq($.keyword_bit, prec(0, parametric_type($, $.keyword_varying, ["precision"]))),
-      prec(1, parametric_type($, $.keyword_bit, ["precision"])),
+      seq($.keyword_bit, prec(0, parametric_type($, $.keyword_varying, $._precision_params))),
+      prec(1, parametric_type($, $.keyword_bit, $._precision_params)),
     ),
 
-  binary: ($) => parametric_type($, $.keyword_binary, ["precision"]),
-  varbinary: ($) => parametric_type($, $.keyword_varbinary, ["precision"]),
+  binary: ($) => parametric_type($, $.keyword_binary, $._precision_params),
+  varbinary: ($) => parametric_type($, $.keyword_varbinary, $._precision_params),
 
   // TODO: should qualify against /\\b(0?[1-9]|[1-4][0-9]|5[0-4])\\b/g
-  float: ($) =>
-    choice(
-      parametric_type($, $.keyword_float, ["precision"]),
-      unsigned_type($, parametric_type($, $.keyword_float, ["precision", "scale"])),
-    ),
+  float: ($) => unsigned_type($, parametric_type($, $.keyword_float, $._precision_scale_params)),
 
   double: ($) =>
     choice(
       make_keyword("float8"),
-      unsigned_type($, parametric_type($, $.keyword_double, ["precision", "scale"])),
-      unsigned_type($, parametric_type($, seq($.keyword_double, $.keyword_precision), ["precision", "scale"])),
-      unsigned_type($, parametric_type($, $.keyword_real, ["precision", "scale"])),
+      unsigned_type($, parametric_type($, $.keyword_double, $._precision_scale_params)),
+      unsigned_type($, parametric_type($, seq($.keyword_double, $.keyword_precision), $._precision_scale_params)),
+      unsigned_type($, parametric_type($, $.keyword_real, $._precision_scale_params)),
     ),
 
-  decimal: ($) =>
-    choice(
-      parametric_type($, $.keyword_decimal, ["precision"]),
-      parametric_type($, $.keyword_decimal, ["precision", "scale"]),
-    ),
-  numeric: ($) =>
-    choice(
-      parametric_type($, $.keyword_numeric, ["precision"]),
-      parametric_type($, $.keyword_numeric, ["precision", "scale"]),
-    ),
+  decimal: ($) => parametric_type($, $.keyword_decimal, $._precision_scale_params),
+  numeric: ($) => parametric_type($, $.keyword_numeric, $._precision_scale_params),
   char: ($) => parametric_type($, $.keyword_char),
   varchar: ($) => parametric_type($, $.keyword_varchar),
   nchar: ($) => parametric_type($, $.keyword_nchar),
   nvarchar: ($) => parametric_type($, $.keyword_nvarchar),
+
+  _unsigned_suffix: ($) => choice(seq($.keyword_unsigned, optional($.keyword_zerofill)), $.keyword_zerofill),
+  _size_params: ($) => wrapped_in_parenthesis(field("size", alias($._natural_number, $.literal))),
+  _precision_params: ($) => wrapped_in_parenthesis(field("precision", alias($._natural_number, $.literal))),
+  _precision_scale_params: ($) =>
+    wrapped_in_parenthesis(
+      seq(
+        field("precision", alias($._natural_number, $.literal)),
+        optional(seq(",", field("scale", alias($._natural_number, $.literal)))),
+      ),
+    ),
 
   _include_time_zone: ($) => seq(choice($.keyword_with, $.keyword_without), $.keyword_time, $.keyword_zone),
   datetime: ($) => parametric_type($, $.keyword_datetime),
@@ -147,25 +146,11 @@ export default {
 };
 
 function unsigned_type($, type) {
-  return choice(seq($.keyword_unsigned, type), seq(type, optional($.keyword_unsigned), optional($.keyword_zerofill)));
+  return choice(seq($.keyword_unsigned, type), seq(type, optional($._unsigned_suffix)));
 }
 
-function parametric_type($, type, params = ["size"]) {
-  return prec.right(
-    1,
-    choice(
-      type,
-      seq(
-        type,
-        wrapped_in_parenthesis(
-          seq(
-            // first parameter is guaranteed, shift it out of the array
-            field(params.shift(), alias($._natural_number, $.literal)),
-            // then, fill in the ", next" until done
-            ...params.map((p) => seq(",", field(p, alias($._natural_number, $.literal)))),
-          ),
-        ),
-      ),
-    ),
-  );
+// The parameter lists are hidden rules so that every type shares their parse states:
+// written inline, each type keyword gets its own copy and the parse table overflows.
+function parametric_type($, type, params = $._size_params) {
+  return prec.right(1, choice(type, seq(type, params)));
 }
