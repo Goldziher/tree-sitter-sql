@@ -1136,3 +1136,48 @@ SELECT -a, -(a - b), +b, -1, -a IS NULL;
             operator: (keyword_is)
             right: (literal
               (keyword_null))))))))
+
+================================================================================
+Array slice without a lower or an upper bound
+================================================================================
+
+SELECT a[:2], a[2:], a[:], a[:n] FROM t WHERE id = :id;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          value: (subscript
+            expression: (field
+              name: (identifier))
+            upper: (literal)))
+        (term
+          value: (subscript
+            expression: (field
+              name: (identifier))
+            lower: (literal)))
+        (term
+          value: (subscript
+            expression: (field
+              name: (identifier))))
+        (term
+          value: (subscript
+            expression: (field
+              name: (identifier))
+            upper: (field
+              name: (identifier))))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          name: (identifier)))
+      (where
+        (keyword_where)
+        predicate: (binary_expression
+          left: (field
+            name: (identifier))
+          right: (parameter))))))
