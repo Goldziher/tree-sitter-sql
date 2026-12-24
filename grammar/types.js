@@ -77,7 +77,7 @@ export default {
       ),
     ),
 
-  array_type: ($) => seq($.keyword_array, "<", field("element_type", $._type), ">"),
+  array_type: ($) => seq($.keyword_array, optional(seq("<", field("element_type", $._type), ">"))),
 
   array_size_definition: ($) =>
     prec.left(choice(seq($.keyword_array, optional($._array_size_definition)), repeat1($._array_size_definition))),

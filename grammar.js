@@ -25,6 +25,7 @@ export default grammar({
     [$.binary_expression, $.term],
     [$.time],
     [$.timestamp],
+    [$.array_type],
     [$.all_fields],
     [$.values],
     [$._expression, $.window_function],
