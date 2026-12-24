@@ -333,7 +333,9 @@ export default {
   order_target: ($) =>
     seq(
       $._expression,
-      optional(seq(choice($.direction, seq($.keyword_using, choice("<", ">", "<=", ">="))), optional($._nulls_order))),
+      optional(choice($.direction, seq($.keyword_using, choice("<", ">", "<=", ">=")))),
+      // NULLS FIRST and NULLS LAST do not need a direction before them
+      optional($._nulls_order),
     ),
 
   _nulls_order: ($) => seq($.keyword_nulls, choice($.keyword_first, $.keyword_last)),
