@@ -1502061,7 +1502061,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_sql(void) {
     .metadata = {
       .major_version = 0,
       .minor_version = 4,
-      .patch_version = 1,
+      .patch_version = 2,
     },
   };
   return &language;

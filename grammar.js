@@ -72,8 +72,8 @@ export default grammar({
       ),
 
     comment: (_) => /--.*/,
-    // https://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment
-    marginalia: (_) => /\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\//,
+    // A block comment ends at the first `*/`.
+    marginalia: (_) => /\/\*([^*]|\*+[^*\/])*\*+\//,
     // psql lexes an unquoted backslash by itself (psqlscanslash.l): the command name ends at
     // whitespace or a backslash, its arguments at the end of the line or the next unquoted
     // backslash, and `\\` returns to SQL. `\;` and `\:` belong to the SQL lexer instead.

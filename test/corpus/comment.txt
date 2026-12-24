@@ -261,3 +261,36 @@ SELECT 1;
       (select_expression
         (term
           (literal))))))
+
+====================
+Block comments with runs of asterisks
+====================
+
+/**/
+/***/
+/* a **/
+SELECT /* b * / **/ 1;
+
+---
+
+(program
+  (marginalia)
+  (marginalia)
+  (marginalia)
+  (statement
+    (select
+      (keyword_select)
+      (marginalia)
+      (select_expression
+        (term
+          (literal))))))
+
+====================
+Unterminated block comment ending in asterisks
+:error
+====================
+
+SELECT 1;
+/* a **
+
+---
