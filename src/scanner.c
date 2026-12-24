@@ -133,8 +133,11 @@ bool tree_sitter_sql_external_scanner_scan(void *payload, TSLexer *lexer, const 
     size_t length = strlen(start_tag);
     size_t matched = 0;
     while (matched < length && !lexer->eof(lexer)) {
-      char c = lexer->lookahead;
-      matched = c == start_tag[matched] ? matched + 1 : c == '$';
+      // Tags are stored truncated to char, so test '$' on the whole code point:
+      // U+0124 and others also truncate to '$'.
+      bool dollar = lexer->lookahead == '$';
+      bool same = start_tag[matched] == '$' ? dollar : (char)lexer->lookahead == start_tag[matched];
+      matched = same ? matched + 1 : dollar;
       lexer->advance(lexer, false);
     }
     free(start_tag);

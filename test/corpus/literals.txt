@@ -305,3 +305,19 @@ SELECT $tag$balance $1$tag$;
       (select_expression
         (term
           (literal))))))
+
+================================================================================
+Dollar-quoted string with a character that truncates to a dollar sign
+================================================================================
+
+SELECT $$Ĥ$ still inside$$;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))))))
