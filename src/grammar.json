@@ -71,10 +71,6 @@
       "type": "PATTERN",
       "value": "--.*"
     },
-    "marginalia": {
-      "type": "PATTERN",
-      "value": "\\/\\*([^*]|\\*+[^*\\/])*\\*+\\/"
-    },
     "meta_command": {
       "type": "TOKEN",
       "content": {
@@ -2522,8 +2518,17 @@
                   "type": "SEQ",
                   "members": [
                     {
-                      "type": "STRING",
-                      "value": "<>"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "STRING",
+                          "value": "<>"
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_spaced_angles"
+                        }
+                      ]
                     },
                     {
                       "type": "SYMBOL",
@@ -2539,6 +2544,13 @@
           ]
         }
       ]
+    },
+    "_spaced_angles": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "<\\s+>"
+      }
     },
     "array_size_definition": {
       "type": "PREC_LEFT",
@@ -5881,7 +5893,12 @@
             "name": "_expression"
           },
           {
-            "type": "STRING",
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_cast_colons"
+            },
+            "named": false,
             "value": "::"
           },
           {
@@ -5889,6 +5906,17 @@
             "name": "_type"
           }
         ]
+      }
+    },
+    "_cast_colons": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 2,
+        "content": {
+          "type": "STRING",
+          "value": "::"
+        }
       }
     },
     "cast": {
@@ -25500,6 +25528,10 @@
     {
       "type": "SYMBOL",
       "name": "_dollar_quoted_string"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "marginalia"
     },
     {
       "type": "SYMBOL",

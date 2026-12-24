@@ -14,6 +14,8 @@ export default grammar({
     $._dollar_quoted_string_start_tag,
     $._dollar_quoted_string_end_tag,
     $._dollar_quoted_string,
+    // a block comment, which may nest
+    $.marginalia,
     // never scanned, see array_type
     $._unscanned,
   ],
@@ -78,8 +80,6 @@ export default grammar({
       ),
 
     comment: (_) => /--.*/,
-    // A block comment ends at the first `*/`.
-    marginalia: (_) => /\/\*([^*]|\*+[^*\/])*\*+\//,
     // psql lexes an unquoted backslash by itself (psqlscanslash.l): the command name ends at
     // whitespace or a backslash, its arguments at the end of the line or the next unquoted
     // backslash, and `\\` returns to SQL. `\;` and `\:` belong to the SQL lexer instead.

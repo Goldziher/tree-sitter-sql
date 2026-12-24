@@ -75,7 +75,10 @@ export default {
     ),
 
   // `::` binds tighter than every operator, like a subscript: a + b::int is a + (b::int)
-  implicit_cast: ($) => prec.left("subscript", seq($._expression, "::", $._type)),
+  implicit_cast: ($) => prec.left("subscript", seq($._expression, alias($._cast_colons, "::"), $._type)),
+
+  // ranks above the slice colon, which would otherwise split `::` inside `[ ]`
+  _cast_colons: (_) => token(prec(2, "::")),
 
   cast: ($) =>
     seq(

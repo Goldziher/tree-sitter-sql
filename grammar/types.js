@@ -80,7 +80,15 @@ export default {
   // `<>` is a token of its own here and leads only to a token the scanner never produces:
   // read as `<` `>`, recovery inserts an identifier that no tree walk can see
   array_type: ($) =>
-    seq($.keyword_array, optional(choice(seq("<", field("element_type", $._type), ">"), seq("<>", $._unscanned)))),
+    seq(
+      $.keyword_array,
+      optional(
+        choice(seq("<", field("element_type", $._type), ">"), seq(choice("<>", $._spaced_angles), $._unscanned)),
+      ),
+    ),
+
+  // `< >` is one token for the same reason as `<>`
+  _spaced_angles: (_) => token(/<\s+>/),
 
   array_size_definition: ($) =>
     prec.left(choice(seq($.keyword_array, optional($._array_size_definition)), repeat1($._array_size_definition))),

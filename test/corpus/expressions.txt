@@ -1181,3 +1181,36 @@ SELECT a[:2], a[2:], a[:], a[:n] FROM t WHERE id = :id;
           left: (field
             name: (identifier))
           right: (parameter))))))
+
+================================================================================
+Cast inside a subscript and a slice bound
+================================================================================
+
+SELECT a[b::int], a[1:c::int];
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (subscript
+            (field
+              (identifier))
+            (cast
+              (field
+                (identifier))
+              (int
+                (keyword_int)))))
+        (term
+          (subscript
+            (field
+              (identifier))
+            (literal)
+            (cast
+              (field
+                (identifier))
+              (int
+                (keyword_int)))))))))

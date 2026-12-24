@@ -8,8 +8,8 @@ from collections import defaultdict
 from pathlib import Path
 
 # Dense lookup is faster, but each dense state reserves one cell per symbol.
-# Keep the first 1,500 states, which Tree-sitter orders by descending entry count.
-DENSE_STATE_LIMIT = 1_500
+# Keep the first 1,200 states, which Tree-sitter orders by descending entry count.
+DENSE_STATE_LIMIT = 1_200
 DENSE_HEADER = "static const uint16_t ts_parse_table[LARGE_STATE_COUNT][SYMBOL_COUNT] = {\n"
 SPARSE_HEADER = "static const uint16_t ts_small_parse_table[] = {\n"
 MAP_HEADER = "static const uint32_t ts_small_parse_table_map[] = {\n"

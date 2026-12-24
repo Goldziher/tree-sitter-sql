@@ -294,3 +294,39 @@ SELECT 1;
 /* a **
 
 ---
+
+====================
+Nested block comments
+====================
+
+/* outer /* inner */ still a comment */
+SELECT /* a /* b /* c */ */ */ 1;
+
+---
+
+(program
+  (marginalia)
+  (statement
+    (select
+      (keyword_select)
+      (marginalia)
+      (select_expression
+        (term
+          (literal))))))
+
+====================
+Unmatched opening inside a block comment
+====================
+
+SELECT /* a /* b */ 1;
+
+---
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (marginalia)
+      (select_expression
+        (term
+          (literal))))))

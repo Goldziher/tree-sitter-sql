@@ -1,4 +1,6 @@
+#include "tree_sitter/array.h"
 #include "tree_sitter/parser.h"
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wctype.h>
@@ -6,142 +8,127 @@
 enum TokenType {
   DOLLAR_QUOTED_STRING_START_TAG,
   DOLLAR_QUOTED_STRING_END_TAG,
-  DOLLAR_QUOTED_STRING
+  DOLLAR_QUOTED_STRING,
+  MARGINALIA,
 };
 
-#define MALLOC_STRING_SIZE 1024
+typedef Array(int32_t) Tag;
 
-typedef struct LexerState {
-  char* start_tag;
+// The open dollar quote is kept as the length and hash of its tag, so a tag of any length fits the
+// serialization buffer. `length` is 0 outside a dollar quote.
+typedef struct {
+  uint32_t length;
+  uint64_t hash;
 } LexerState;
 
 void *tree_sitter_sql_external_scanner_create() {
-  LexerState *state = malloc(sizeof(LexerState));
-  state->start_tag = NULL;
-  return state;
+  return calloc(1, sizeof(LexerState));
 }
 
 void tree_sitter_sql_external_scanner_destroy(void *payload) {
-  LexerState *state = (LexerState*)payload;
-  if (state->start_tag != NULL) {
-    free(state->start_tag);
-    state->start_tag = NULL;
-  }
   free(payload);
 }
 
-static char* add_char(char* text, size_t* text_size, char c, int index) {
-  if (text == NULL) {
-    text = malloc(sizeof(char) * MALLOC_STRING_SIZE);
-    *text_size = MALLOC_STRING_SIZE;
+// Reads `$...$` into `tag`.
+static bool scan_dollar_string_tag(TSLexer *lexer, Tag *tag) {
+  if (lexer->lookahead != '$') {
+    return false;
   }
-
-  // will break when indexes advances more than MALLOC_STRING_SIZE
-  if (index + 1 >= *text_size) {
-    *text_size += MALLOC_STRING_SIZE;
-    char* tmp = malloc(*text_size * sizeof(char));
-    strncpy(tmp, text, *text_size);
-    free(text);
-    text = tmp;
-  }
-
-  text[index] = c;
-  text[index + 1] = '\0';
-  return text;
-}
-
-static char* scan_dollar_string_tag(TSLexer *lexer) {
-  char* tag = NULL;
-  int index = 0;
-  size_t* text_size = malloc(sizeof(size_t));
-  *text_size = 0;
-  if (lexer->lookahead == '$') {
-    tag = add_char(tag, text_size, '$', index);
-    lexer->advance(lexer, false);
-  } else {
-    free(text_size);
-    return NULL;
-  }
+  array_push(tag, '$');
+  lexer->advance(lexer, false);
 
   while (lexer->lookahead != '$' && !iswspace(lexer->lookahead) && !lexer->eof(lexer)) {
-    tag = add_char(tag, text_size, lexer->lookahead, ++index);
+    array_push(tag, lexer->lookahead);
     lexer->advance(lexer, false);
   }
 
-  if (lexer->lookahead == '$') {
-    tag = add_char(tag, text_size, lexer->lookahead, ++index);
-    lexer->advance(lexer, false);
-    free(text_size);
-    return tag;
-  } else {
-    free(tag);
-    free(text_size);
-    return NULL;
+  if (lexer->lookahead != '$') {
+    return false;
   }
+  array_push(tag, '$');
+  lexer->advance(lexer, false);
+  return true;
 }
 
-bool tree_sitter_sql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
-  LexerState *state = (LexerState*)payload;
-  if (valid_symbols[DOLLAR_QUOTED_STRING_START_TAG] && state->start_tag == NULL) {
-    while (iswspace(lexer->lookahead)) lexer->advance(lexer, true);
+// FNV-1a over the code points.
+static uint64_t tag_hash(const Tag *tag) {
+  uint64_t hash = 14695981039346656037ULL;
+  for (uint32_t i = 0; i < tag->size; i++) {
+    hash = (hash ^ (uint32_t)tag->contents[i]) * 1099511628211ULL;
+  }
+  return hash;
+}
 
-    char* start_tag = scan_dollar_string_tag(lexer);
-    if (start_tag == NULL) {
+static bool is_open_tag(const LexerState *state, const Tag *tag) {
+  return state->length == tag->size && state->hash == tag_hash(tag);
+}
+
+// A block comment, from its `/`. Comments nest as in PostgreSQL; when the nesting is never closed, the comment
+// ends at the first `*/` as in the dialects that do not nest.
+static bool scan_block_comment(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  if (lexer->lookahead != '*') {
+    return false;
+  }
+  lexer->advance(lexer, false);
+
+  uint32_t depth = 1;
+  bool closed_once = false;
+  while (!lexer->eof(lexer)) {
+    int32_t c = lexer->lookahead;
+    lexer->advance(lexer, false);
+    if (c == '*' && lexer->lookahead == '/') {
+      lexer->advance(lexer, false);
+      depth--;
+      if (depth == 0 || !closed_once) {
+        lexer->mark_end(lexer);
+        closed_once = true;
+      }
+      if (depth == 0) {
+        return true;
+      }
+    } else if (c == '/' && lexer->lookahead == '*') {
+      lexer->advance(lexer, false);
+      depth++;
+    }
+  }
+  return closed_once;
+}
+
+static bool scan_dollar_quote(LexerState *state, TSLexer *lexer, const bool *valid_symbols, Tag *tag) {
+  if (valid_symbols[DOLLAR_QUOTED_STRING_START_TAG] && state->length == 0) {
+    if (!scan_dollar_string_tag(lexer, tag)) {
       return false;
     }
-    if (state->start_tag != NULL) {
-      free(state->start_tag);
-      state->start_tag = NULL;
-    }
-    state->start_tag = start_tag;
+    state->length = tag->size;
+    state->hash = tag_hash(tag);
     lexer->result_symbol = DOLLAR_QUOTED_STRING_START_TAG;
     return true;
   }
 
-  if (valid_symbols[DOLLAR_QUOTED_STRING_END_TAG] && state->start_tag != NULL) {
-    while (iswspace(lexer->lookahead)) lexer->advance(lexer, true);
-
-    char* end_tag = scan_dollar_string_tag(lexer);
-    if (end_tag != NULL && strcmp(end_tag, state->start_tag) == 0) {
-      free(state->start_tag);
-      state->start_tag = NULL;
-      lexer->result_symbol = DOLLAR_QUOTED_STRING_END_TAG;
-      free(end_tag);
-      return true;
+  if (valid_symbols[DOLLAR_QUOTED_STRING_END_TAG] && state->length > 0) {
+    if (!scan_dollar_string_tag(lexer, tag) || !is_open_tag(state, tag)) {
+      return false;
     }
-    if (end_tag != NULL) {
-      free(end_tag);
-    }
-    return false;
+    state->length = 0;
+    state->hash = 0;
+    lexer->result_symbol = DOLLAR_QUOTED_STRING_END_TAG;
+    return true;
   }
 
   if (valid_symbols[DOLLAR_QUOTED_STRING]) {
-    lexer->mark_end(lexer);
-    while (iswspace(lexer->lookahead)) lexer->advance(lexer, true);
-
-    char* start_tag = scan_dollar_string_tag(lexer);
-    if (start_tag == NULL) {
-      return false;
-    }
-
-    if (state->start_tag != NULL && strcmp(state->start_tag, start_tag) == 0) {
+    if (!scan_dollar_string_tag(lexer, tag) || is_open_tag(state, tag)) {
       return false;
     }
 
     // A tag has '$' only at its ends, so after a mismatch the match can only
     // restart at the current character, and only if that is a '$'.
-    size_t length = strlen(start_tag);
-    size_t matched = 0;
-    while (matched < length && !lexer->eof(lexer)) {
-      // Tags are stored truncated to char, so test '$' on the whole code point:
-      // U+0124 and others also truncate to '$'.
-      bool dollar = lexer->lookahead == '$';
-      bool same = start_tag[matched] == '$' ? dollar : (char)lexer->lookahead == start_tag[matched];
-      matched = same ? matched + 1 : dollar;
+    uint32_t matched = 0;
+    while (matched < tag->size && !lexer->eof(lexer)) {
+      matched = lexer->lookahead == tag->contents[matched] ? matched + 1 : lexer->lookahead == '$';
       lexer->advance(lexer, false);
     }
-    free(start_tag);
-    if (matched < length) {
+    if (matched < tag->size) {
       return false;
     }
     lexer->mark_end(lexer);
@@ -152,33 +139,36 @@ bool tree_sitter_sql_external_scanner_scan(void *payload, TSLexer *lexer, const 
   return false;
 }
 
-unsigned tree_sitter_sql_external_scanner_serialize(void *payload, char *buffer) {
-  LexerState *state = (LexerState *)payload;
-  if (state == NULL || state->start_tag == NULL) {
-    return 0;
-  }
-  // + 1 for the '\0'
-  int tag_length = strlen(state->start_tag) + 1;
-  if (tag_length >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE) {
-    return 0;
+bool tree_sitter_sql_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+  while (iswspace(lexer->lookahead)) lexer->advance(lexer, true);
+
+  if (valid_symbols[MARGINALIA] && lexer->lookahead == '/') {
+    lexer->result_symbol = MARGINALIA;
+    return scan_block_comment(lexer);
   }
 
-  memcpy(buffer, state->start_tag, tag_length);
-  return tag_length;
+  Tag tag = array_new();
+  bool found = scan_dollar_quote((LexerState *)payload, lexer, valid_symbols, &tag);
+  array_delete(&tag);
+  return found;
+}
+
+unsigned tree_sitter_sql_external_scanner_serialize(void *payload, char *buffer) {
+  LexerState *state = (LexerState *)payload;
+  if (state->length == 0) {
+    return 0;
+  }
+  memcpy(buffer, &state->length, sizeof(state->length));
+  memcpy(buffer + sizeof(state->length), &state->hash, sizeof(state->hash));
+  return sizeof(state->length) + sizeof(state->hash);
 }
 
 void tree_sitter_sql_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
   LexerState *state = (LexerState *)payload;
-  if (state->start_tag != NULL) {
-    free(state->start_tag);
-    state->start_tag = NULL;
-  }
-  // A length of 1 can't exists.
-  if (length > 1) {
-    state->start_tag = malloc(length);
-    if (state->start_tag == NULL) {
-      return;
-    }
-    memcpy(state->start_tag, buffer, length);
+  state->length = 0;
+  state->hash = 0;
+  if (length == sizeof(state->length) + sizeof(state->hash)) {
+    memcpy(&state->length, buffer, sizeof(state->length));
+    memcpy(&state->hash, buffer + sizeof(state->length), sizeof(state->hash));
   }
 }

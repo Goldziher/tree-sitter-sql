@@ -5,6 +5,11 @@
     "fields": {}
   },
   {
+    "type": "::",
+    "named": false,
+    "fields": {}
+  },
+  {
     "type": "add_column",
     "named": true,
     "fields": {},
@@ -16918,10 +16923,6 @@
   },
   {
     "type": "/",
-    "named": false
-  },
-  {
-    "type": "::",
     "named": false
   },
   {
