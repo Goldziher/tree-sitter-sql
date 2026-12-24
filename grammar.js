@@ -10,7 +10,13 @@ export default grammar({
 
   extras: ($) => [/\s\n/, /\s/, $.comment, $.marginalia],
 
-  externals: ($) => [$._dollar_quoted_string_start_tag, $._dollar_quoted_string_end_tag, $._dollar_quoted_string],
+  externals: ($) => [
+    $._dollar_quoted_string_start_tag,
+    $._dollar_quoted_string_end_tag,
+    $._dollar_quoted_string,
+    // never scanned, see array_type
+    $._unscanned,
+  ],
 
   conflicts: ($) => [
     [$.object_reference, $._qualified_field],

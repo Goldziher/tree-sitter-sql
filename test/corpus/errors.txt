@@ -186,3 +186,25 @@ $a$;
           (UNEXPECTED ';'))
         (keyword_end)
         (dollar_quote)))))
+
+================================================================================
+Empty element type of an array
+================================================================================
+
+CREATE TABLE basket (items array<>);
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_table)
+      (object_reference
+        name: (identifier))
+      (column_definitions
+        (column_definition
+          name: (identifier)
+          type: (array_type
+            (keyword_array)))
+        (ERROR)))))

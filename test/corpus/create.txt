@@ -3641,3 +3641,30 @@ CREATE TRIGGER log_insert AFTER INSERT ON accounts FOR EACH ROW INSERT INTO log 
               (object_reference
                 (identifier))
               (identifier))))))))
+
+================================================================================
+Bare and typed array columns
+================================================================================
+
+CREATE TABLE basket (items array, counts array<int>);
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (create_table
+      (keyword_create)
+      (keyword_table)
+      (object_reference
+        name: (identifier))
+      (column_definitions
+        (column_definition
+          name: (identifier)
+          type: (array_type
+            (keyword_array)))
+        (column_definition
+          name: (identifier)
+          type: (array_type
+            (keyword_array)
+            element_type: (int
+              (keyword_int))))))))
