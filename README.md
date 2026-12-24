@@ -31,7 +31,7 @@ mise run format
 Change `grammar.js` or `grammar/`, commit the regenerated `src/` with it, and add a case under `test/corpus/` for every
 fix. Never rewrite published history: downstream pins commits by SHA.
 
-The committed `src/` is ready to compile. `mise run generate` runs `tree-sitter generate --abi 14` and then
+The committed `src/` is ready to compile. `mise run generate` runs `tree-sitter generate --abi 15` and then
 `scripts/compact-parser.py`, which moves most parse states into the sparse table format so the parser builds for WASM.
 Running `tree-sitter generate` alone produces an uncompacted parser that `mise run verify` rejects.
 
