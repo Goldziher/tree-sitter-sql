@@ -12562,7 +12562,15 @@
       "required": true,
       "types": [
         {
+          "type": "cross_join",
+          "named": true
+        },
+        {
           "type": "invocation",
+          "named": true
+        },
+        {
+          "type": "join",
           "named": true
         },
         {
@@ -12583,6 +12591,10 @@
         },
         {
           "type": "pivot",
+          "named": true
+        },
+        {
+          "type": "relation",
           "named": true
         },
         {

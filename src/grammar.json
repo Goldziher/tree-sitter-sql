@@ -6786,6 +6786,10 @@
           {
             "type": "STRING",
             "value": "^@"
+          },
+          {
+            "type": "STRING",
+            "value": "<=>"
           }
         ]
       }
@@ -8411,7 +8415,7 @@
     },
     "_unsigned_integer": {
       "type": "PATTERN",
-      "value": "(0[xX][0-9A-Fa-f]+(_[0-9A-Fa-f]+)*)|(0[oO][0-7]+(_[0-7]+)*)|(0[bB][01]+(_[01]+)*)|(\\d+(_\\d+)*(e[+-]?\\d+(_\\d+)*)?)"
+      "value": "(0[xX][0-9A-Fa-f]+(_[0-9A-Fa-f]+)*)|(0[oO][0-7]+(_[0-7]+)*)|(0[bB][01]+(_[01]+)*)|(\\d+(_\\d+)*([eE][+-]?\\d+(_\\d+)*)?)"
     },
     "_decimal_number": {
       "type": "CHOICE",
@@ -8450,7 +8454,7 @@
     },
     "_unsigned_decimal": {
       "type": "PATTERN",
-      "value": "((\\d+(_\\d+)*)?[.]\\d+(_\\d+)*(e[+-]?\\d+(_\\d+)*)?)|(\\d+(_\\d+)*[.](e[+-]?\\d+(_\\d+)*)?)"
+      "value": "((\\d+(_\\d+)*)?[.]\\d+(_\\d+)*([eE][+-]?\\d+(_\\d+)*)?)|(\\d+(_\\d+)*[.]([eE][+-]?\\d+(_\\d+)*)?)"
     },
     "_bit_string": {
       "type": "SEQ",
@@ -8538,7 +8542,7 @@
     },
     "_identifier": {
       "type": "PATTERN",
-      "value": "[A-Za-z_\\u00C0-\\u017F][0-9A-Za-z_\\u00C0-\\u017F]*(\\$[0-9A-Za-z_\\u00C0-\\u017F]+)*"
+      "value": "[_\\p{L}\\u00C0-\\u017F][0-9_\\p{L}\\p{M}\\u00C0-\\u017F]*(\\$[0-9_\\p{L}\\p{M}\\u00C0-\\u017F]+)*"
     },
     "object_id": {
       "type": "SEQ",
@@ -22772,6 +22776,44 @@
                     }
                   ]
                 }
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "("
+                  },
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "relation"
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "join"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "cross_join"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "STRING",
+                    "value": ")"
+                  }
+                ]
               }
             ]
           },

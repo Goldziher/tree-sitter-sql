@@ -153,7 +153,14 @@ export default {
   relation: ($) =>
     prec.right(
       seq(
-        choice($.subquery, $.invocation, $.object_reference, optional_parenthesis($.values)),
+        choice(
+          $.subquery,
+          $.invocation,
+          $.object_reference,
+          optional_parenthesis($.values),
+          // a parenthesized table or join
+          wrapped_in_parenthesis(seq($.relation, repeat(choice($.join, $.cross_join)))),
+        ),
         optional(seq($._alias, optional(alias($._column_list, $.list)))),
         repeat(choice($.pivot, $.unpivot)),
       ),

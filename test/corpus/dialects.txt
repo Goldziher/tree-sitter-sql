@@ -1,0 +1,66 @@
+================================================================================
+Parenthesized table and join in FROM
+================================================================================
+
+SELECT * FROM ((a JOIN b ON true)) AS x;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (all_fields))))
+    (from
+      (keyword_from)
+      (relation
+        (relation
+          (relation
+            (object_reference
+              (identifier)))
+          (join
+            (keyword_join)
+            (relation
+              (object_reference
+                (identifier)))
+            (keyword_on)
+            (literal
+              (keyword_true))))
+        (keyword_as)
+        (identifier)))))
+
+================================================================================
+Upper-case exponents, letters of any script and the <=> operator
+================================================================================
+
+SELECT 1.5E-3, 1E10, 名 FROM données WHERE a <=> b;
+
+--------------------------------------------------------------------------------
+
+(program
+  (statement
+    (select
+      (keyword_select)
+      (select_expression
+        (term
+          (literal))
+        (term
+          (literal))
+        (term
+          (field
+            (identifier)))))
+    (from
+      (keyword_from)
+      (relation
+        (object_reference
+          (identifier)))
+      (where
+        (keyword_where)
+        (binary_expression
+          (field
+            (identifier))
+          (op_other)
+          (field
+            (identifier)))))))

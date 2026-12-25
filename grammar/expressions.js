@@ -203,6 +203,7 @@ export default {
         "-|-",
         "||",
         "^@",
+        "<=>",
       ),
     ),
 
@@ -345,9 +346,9 @@ export default {
   _natural_number: (_) => /\d+/,
   _integer: ($) => choice(prec(1, seq(choice("-", "+"), $._unsigned_integer)), $._unsigned_integer),
   _unsigned_integer: (_) =>
-    /(0[xX][0-9A-Fa-f]+(_[0-9A-Fa-f]+)*)|(0[oO][0-7]+(_[0-7]+)*)|(0[bB][01]+(_[01]+)*)|(\d+(_\d+)*(e[+-]?\d+(_\d+)*)?)/,
+    /(0[xX][0-9A-Fa-f]+(_[0-9A-Fa-f]+)*)|(0[oO][0-7]+(_[0-7]+)*)|(0[bB][01]+(_[01]+)*)|(\d+(_\d+)*([eE][+-]?\d+(_\d+)*)?)/,
   _decimal_number: ($) => choice(prec(1, seq(choice("-", "+"), $._unsigned_decimal)), $._unsigned_decimal),
-  _unsigned_decimal: (_) => /((\d+(_\d+)*)?[.]\d+(_\d+)*(e[+-]?\d+(_\d+)*)?)|(\d+(_\d+)*[.](e[+-]?\d+(_\d+)*)?)/,
+  _unsigned_decimal: (_) => /((\d+(_\d+)*)?[.]\d+(_\d+)*([eE][+-]?\d+(_\d+)*)?)|(\d+(_\d+)*[.]([eE][+-]?\d+(_\d+)*)?)/,
   _bit_string: ($) => seq(/[bBxX]'([^']|'')*'/, repeat(/'([^']|'')*'/)),
   // The identifier should be followed by a string (no parenthesis allowed)
   _string_casting: ($) => seq($.identifier, $._single_quote_string),
@@ -363,10 +364,10 @@ export default {
       seq("`", $._identifier, "`"),
     ),
   _tsql_parameter: ($) => seq("@", $._identifier),
-  // support nordic chars and umlaue
+  // letters of any script; the Latin-1 range also holds the two signs U+00D7 and U+00F7, which stay accepted
   // a `$` belongs to the identifier only when more of the identifier follows it, so the
   // closing tag of a dollar-quoted body (`end$$`) is not taken into the identifier
-  _identifier: (_) => /[A-Za-z_\u00C0-\u017F][0-9A-Za-z_\u00C0-\u017F]*(\$[0-9A-Za-z_\u00C0-\u017F]+)*/,
+  _identifier: (_) => /[_\p{L}\u00C0-\u017F][0-9_\p{L}\p{M}\u00C0-\u017F]*(\$[0-9_\p{L}\p{M}\u00C0-\u017F]+)*/,
 
   object_id: ($) =>
     seq(

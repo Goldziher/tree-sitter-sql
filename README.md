@@ -16,6 +16,19 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Coverage and limitations
+
+A permissive grammar for the common core of the dialects, not a full grammar of any of them.
+
+- Many dialect statements are not parsed: procedural blocks (PL/SQL, T-SQL, BigQuery scripting), `GO`, `/` and
+  `DELIMITER`, and much of `SHOW`, `DESCRIBE`, `GRANT`, `COPY INTO` and vendor DDL. The reason is size: the compacted
+  `src/parser.c` is within 1% of the 48 MiB that `mise run verify` allows, so adding statements means first shrinking
+  the grammar.
+- Also not parsed: T-SQL `[bracketed names]` (read as an array) and `#temp` names, `WHERE` without `FROM`, `substring(x FROM 1 FOR 2)`, and
+  `trim(BOTH x FROM y)`.
+- A block comment whose nesting is never closed is scanned to the end of the file before it ends at its first `*/`,
+  so a file holding very many of them parses in quadratic time.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:
